@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tip Calculator</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --accent: #c8a96e;
+    --accent-dim: rgba(200,169,110,0.15);
+    --text: #f0ede8;
+    --muted: #888;
+    --danger: #e05c5c;
+    --success: #5cba8a;
+    --radius: 12px;
+    --font: 'Georgia', serif;
+    --mono: 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: normal;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  header .date-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  header .date-row label { font-size: 13px; color: var(--muted); }
+  header .date-row input[type="date"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  section { padding: 20px 24px; }
+  section + section { padding-top: 0; }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* Staff cards */
+  .staff-list { display: flex; flex-direction: column; gap: 10px; }
+  .staff-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .staff-card-row1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .staff-card-row2 {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .field-group label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .field-group input, .field-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    -webkit-appearance: none;
+  }
+  .field-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+  }
+  .remove-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .remove-btn:active { background: rgba(224,92,92,0.15); color: var(--danger); }
+
+  .add-btn {
+    width: 100%;
+    background: var(--accent-dim);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    font-family: var(--font);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    padding: 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .add-btn:active { background: rgba(200,169,110,0.25); }
+
+  /* Tips input */
+  .tips-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .tips-block label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .tips-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tips-input-wrap span {
+    font-size: 22px;
+    color: var(--accent);
+  }
+  .tips-block input[type="number"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 28px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  /* Calculate button */
+  .calc-btn {
+    display: block;
+    width: calc(100% - 48px);
+    margin: 0 24px;
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    font-family: var(--font);
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .calc-btn:active { opacity: 0.85; }
+
+  /* Results */
+  #results { display: none; }
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .results-header {
+    background: var(--accent-dim);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .results-header span { font-size: 13px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+  .results-header strong { font-size: 20px; color: var(--accent); font-family: var(--mono); }
+
+  .results-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    gap: 8px;
+  }
+  .results-row.header-row {
+    background: var(--surface2);
+    padding: 8px 18px;
+  }
+  .results-row.header-row span {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .results-row .name { font-size: 15px; }
+  .results-row .role-tag {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .results-row .pts { font-family: var(--mono); font-size: 14px; color: var(--muted); text-align: right; }
+  .results-row .hrs { font-family: var(--mono); font-size: 14px; color: var(--muted); text-align: right; }
+  .results-row .payout {
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--success);
+    text-align: right;
+    font-weight: bold;
+  }
+
+  .totals-block {
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .total-stat {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .total-stat .tl { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .total-stat .tv { font-family: var(--mono); font-size: 16px; color: var(--text); }
+
+  /* Export */
+  .export-area { display: flex; gap: 10px; margin-top: 10px; }
+  .export-btn {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 12px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .export-btn:active { background: var(--surface2); }
+  .export-btn.primary {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Drive modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    padding: 24px;
+    width: 100%;
+    max-width: 600px;
+  }
+  .modal h2 { font-size: 18px; font-weight: normal; margin-bottom: 6px; color: var(--accent); }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .modal .field-group { margin-bottom: 14px; }
+  .modal .field-group label { font-size: 12px; color: var(--muted); margin-bottom: 5px; display: block; }
+  .modal .field-group input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-actions button {
+    flex: 1;
+    padding: 13px;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-cancel { background: none; border: 1px solid var(--border); color: var(--muted); }
+  .btn-submit { background: var(--accent); border: none; color: #0f0f0f; font-weight: bold; }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--success);
+    color: #0f0f0f;
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 200;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .error-msg { color: var(--danger); font-size: 13px; margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Tip Sheet</h1>
+  <div class="date-row">
+    <label for="shift-date">Date</label>
+    <input type="date" id="shift-date">
+  </div>
+</header>
+
+<section>
+  <div class="section-label">Staff & Hours</div>
+  <div class="staff-list" id="staff-list"></div>
+  <button class="add-btn" onclick="addStaff()">+ Add Staff Member</button>
+</section>
+
+<section>
+  <div class="section-label">Total Cash Tips</div>
+  <div class="tips-block">
+    <label>Enter total cash tips collected for the night</label>
+    <div class="tips-input-wrap">
+      <span>$</span>
+      <input type="number" id="total-tips" placeholder="0.00" min="0" step="0.01">
+    </div>
+    <div class="error-msg" id="tips-error">Please enter a valid tip amount.</div>
+  </div>
+</section>
+
+<button class="calc-btn" onclick="calculate()">Calculate Breakdown</button>
+
+<section id="results">
+  <div class="section-label" style="margin-top:20px;">Tonight's Breakdown</div>
+  <div class="results-card">
+    <div class="results-header">
+      <span>Total Tips</span>
+      <strong id="res-total">$0.00</strong>
+    </div>
+    <div class="results-row header-row">
+      <span>Name / Role</span>
+      <span style="text-align:right">Hrs</span>
+      <span style="text-align:right">Pts</span>
+      <span style="text-align:right">Payout</span>
+    </div>
+    <div id="res-rows"></div>
+    <div class="totals-block" id="res-totals"></div>
+  </div>
+
+  <div class="export-area">
+    <button class="export-btn primary" onclick="openDriveModal()">↑ Save to Drive</button>
+  </div>
+</section>
+
+<!-- Drive Modal -->
+<div class="modal-overlay" id="drive-modal">
+  <div class="modal">
+    <h2>Save to Google Drive</h2>
+    <p>Append tonight's breakdown to a Google Sheet or save a CSV to a folder.</p>
+    <div class="field-group">
+      <label>Google Sheet ID or Drive Folder ID</label>
+      <input type="text" id="drive-id" placeholder="Paste Sheet or Folder ID here">
+    </div>
+    <div class="field-group">
+      <label>Sheet tab name (if using Google Sheets)</label>
+      <input type="text" id="sheet-name" placeholder="e.g. Tip Log 2026" value="Tip Log">
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:4px; margin-bottom:0;">
+      ⚠ Saving to Drive requires you to be signed into Google. The app will open the Google Sheets API OAuth flow. You only need to authorize once.
+    </p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDriveModal()">Cancel</button>
+      <button class="btn-submit" onclick="saveToDrive()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ROLES = [
+  { label: 'Bartender', value: 'bartender', pts: 2 },
+  { label: 'Bar Back', value: 'barback', pts: 1 },
+  { label: 'Host / Door', value: 'host', pts: 0.5 },
+];
+
+let staffId = 0;
+let lastResult = null;
+
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+}
+
+document.getElementById('shift-date').value = todayStr();
+
+function addStaff(name='', role='bartender', hours='') {
+  const id = ++staffId;
+  const div = document.createElement('div');
+  div.className = 'staff-card';
+  div.id = 'staff-' + id;
+  div.innerHTML = `
+    <div class="staff-card-row1">
+      <div class="field-group">
+        <label>Name</label>
+        <input type="text" placeholder="Name" value="${name}" id="name-${id}">
+      </div>
+      <div class="field-group">
+        <label>Role</label>
+        <select id="role-${id}">
+          ${ROLES.map(r => `<option value="${r.value}" ${r.value===role?'selected':''}>${r.label}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="staff-card-row2">
+      <div class="field-group">
+        <label>Hours Worked</label>
+        <input type="number" placeholder="e.g. 6" min="0" max="24" step="0.5" value="${hours}" id="hours-${id}">
+      </div>
+      <button class="remove-btn" onclick="removeStaff(${id})">×</button>
+    </div>
+  `;
+  document.getElementById('staff-list').appendChild(div);
+}
+
+function removeStaff(id) {
+  const el = document.getElementById('staff-' + id);
+  if (el) el.remove();
+}
+
+function getStaff() {
+  const cards = document.querySelectorAll('.staff-card');
+  const staff = [];
+  for (const card of cards) {
+    const idMatch = card.id.match(/\d+/);
+    if (!idMatch) continue;
+    const id = idMatch[0];
+    const name = document.getElementById('name-' + id)?.value.trim();
+    const role = document.getElementById('role-' + id)?.value;
+    const hours = parseFloat(document.getElementById('hours-' + id)?.value);
+    if (!name || !role || isNaN(hours) || hours <= 0) continue;
+    const roleMeta = ROLES.find(r => r.value === role);
+    staff.push({ name, role, hours, ptsPerHr: roleMeta.pts, label: roleMeta.label });
+  }
+  return staff;
+}
+
+function calculate() {
+  const tipsInput = document.getElementById('total-tips');
+  const totalTips = parseFloat(tipsInput.value);
+  const errEl = document.getElementById('tips-error');
+
+  if (isNaN(totalTips) || totalTips <= 0) {
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const staff = getStaff();
+  if (staff.length === 0) {
+    showToast('Add at least one staff member with hours.', true);
+    return;
+  }
+
+  // Calculate weighted points
+  staff.forEach(s => { s.points = s.ptsPerHr * s.hours; });
+  const totalPoints = staff.reduce((a, s) => a + s.points, 0);
+  const perPoint = totalTips / totalPoints;
+  staff.forEach(s => { s.payout = s.points * perPoint; });
+
+  // Round to nearest dollar; give remainder to first person so totals always match
+  const totalTipsInt = Math.round(totalTips);
+  staff.forEach(s => { s.payoutRounded = Math.round(s.payout); });
+  const roundedSum = staff.reduce((a, s) => a + s.payoutRounded, 0);
+  const diff = totalTipsInt - roundedSum;
+  if (diff !== 0) staff[0].payoutRounded += diff;
+
+  lastResult = { date: document.getElementById('shift-date').value, totalTips, staff, totalPoints, perPoint };
+  renderResults(lastResult);
+}
+
+function fmt(n) { return '$' + Math.round(n); }
+function fmtPts(n) { return n % 1 === 0 ? n.toFixed(0) : n.toFixed(1); }
+
+function renderResults({ totalTips, staff, totalPoints, perPoint }) {
+  document.getElementById('res-total').textContent = fmt(totalTips);
+
+  const rows = document.getElementById('res-rows');
+  rows.innerHTML = '';
+  staff.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'results-row';
+    row.innerHTML = `
+      <div>
+        <div class="name">${s.name}</div>
+        <div class="role-tag">${s.label}</div>
+      </div>
+      <div class="hrs">${s.hours}</div>
+      <div class="pts">${fmtPts(s.points)}</div>
+      <div class="payout">${fmt(s.payoutRounded)}</div>
+    `;
+    rows.appendChild(row);
+  });
+
+  const totals = document.getElementById('res-totals');
+  totals.innerHTML = `
+    <div class="total-stat">
+      <div class="tl">Total Points</div>
+      <div class="tv">${fmtPts(totalPoints)}</div>
+    </div>
+    <div class="total-stat">
+      <div class="tl">Value / Point</div>
+      <div class="tv">${fmt(perPoint)}</div>
+    </div>
+  `;
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+// CSV Export
+function exportCSV() {
+  if (!lastResult) return;
+  const { date, totalTips, staff, totalPoints, perPoint } = lastResult;
+  const header = ['Date', 'Name', 'Role', 'Hours', 'Points', 'Payout'];
+  const rows = staff.map(s => [date, s.name, s.label, s.hours, fmtPts(s.points), s.payoutRounded]);
+  rows.push(['', 'TOTAL', '', '', fmtPts(totalPoints), Math.round(totalTips)]);
+  rows.push(['', 'Per Point (exact)', '', '', '', perPoint.toFixed(4)]);
+  const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `tips_${date}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV downloaded!');
+}
+
+// Google Drive / Sheets
+function openDriveModal() { document.getElementById('drive-modal').classList.add('open'); }
+function closeDriveModal() { document.getElementById('drive-modal').classList.remove('open'); }
+
+async function saveToDrive() {
+  const sheetId = document.getElementById('drive-id').value.trim();
+  const sheetName = document.getElementById('sheet-name').value.trim() || 'Tip Log';
+  if (!sheetId) { showToast('Please enter a Sheet ID.', true); return; }
+  if (!lastResult) { showToast('Calculate first.', true); return; }
+
+  closeDriveModal();
+
+  // Build rows to append
+  const { date, staff, totalTips, totalPoints, perPoint } = lastResult;
+  const values = staff.map(s => [date, s.name, s.label, s.hours, parseFloat(fmtPts(s.points)), s.payoutRounded]);
+  values.push([date, 'TOTAL', '', '', parseFloat(fmtPts(totalPoints)), Math.round(totalTips)]);
+  values.push([date, 'Per Point', '', '', '', parseFloat(perPoint.toFixed(4))]);
+  values.push([]); // blank row separator
+
+  // Check for token
+  let token = localStorage.getItem('gapi_token');
+  if (!token) {
+    token = await getGoogleToken();
+    if (!token) { showToast('Sign-in cancelled.', true); return; }
+    localStorage.setItem('gapi_token', token);
+  }
+
+  try {
+    const res = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(sheetName)}!A1:append?valueInputOption=USER_ENTERED`,
+      {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values })
+      }
+    );
+    if (res.status === 401) {
+      localStorage.removeItem('gapi_token');
+      showToast('Session expired — please try again.', true);
+      return;
+    }
+    if (!res.ok) throw new Error(await res.text());
+    showToast('Saved to Google Sheets ✓');
+  } catch (e) {
+    showToast('Error: ' + e.message, true);
+  }
+}
+
+function getGoogleToken() {
+  return new Promise((resolve) => {
+    const CLIENT_ID = localStorage.getItem('google_client_id') || promptClientId();
+    if (!CLIENT_ID) { resolve(null); return; }
+
+    const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
+    const redirect = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/').replace(/\/$/, '') + '/';
+    const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(redirect)}&response_type=token&scope=${encodeURIComponent(SCOPE)}`;
+
+    const popup = window.open(url, 'google-auth', 'width=500,height=600');
+    const timer = setInterval(() => {
+      try {
+        if (!popup || popup.closed) { clearInterval(timer); resolve(null); return; }
+        const hash = popup.location.hash;
+        if (hash && hash.includes('access_token')) {
+          clearInterval(timer);
+          popup.close();
+          const params = new URLSearchParams(hash.slice(1));
+          resolve(params.get('access_token'));
+        }
+      } catch (_) {}
+    }, 500);
+  });
+}
+
+function promptClientId() {
+  const id = prompt('First time setup: Enter your Google OAuth Client ID.\n\nYou can create one at console.cloud.google.com → APIs & Services → Credentials.\nEnable the Google Sheets API and add this page\'s URL as an authorized redirect URI.');
+  if (id) localStorage.setItem('google_client_id', id);
+  return id;
+}
+
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? 'var(--danger)' : 'var(--success)';
+  t.style.color = isError ? '#fff' : '#0f0f0f';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Pre-populate with example
+addStaff('', 'bartender', '');
+addStaff('', 'barback', '');
+</script>
+</body>
+</html>
